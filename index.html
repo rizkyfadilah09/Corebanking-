@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Rizky Fadilah">
+    <meta name="copyright" content="Rizky Fadilah">
+    <title>Rubah Kode Bank — Konverter 133 Bank Resmi | Rizky Fadilah</title>
+
+    <!-- Google Fonts Resmi: Plus Jakarta Sans (UI) & JetBrains Mono (Angka Tabular Presisi) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. DESIGN TOKENS & CSS VARIABLES (TEMA MERAH PUTIH KORPORAT MODERN)
+           ========================================================================== */
+        :root {
+            /* Permukaan Putih Bersih & Latar Netral Lembut */
+            --bg-canvas: #f8f6f6;
+            --bg-surface: #ffffff;
+            --bg-subtle: #fcfafa;
+            --bg-muted: #f4f1f1;
+
+            /* Garis Batas Halus */
+            --border-light: #e7e2e2;
+            --border-medium: #d4cbcb;
+            --border-focus: #dc2626;
+
+            /* Tipografi Kontras Tinggi */
+            --text-primary: #181111;
+            --text-secondary: #574c4c;
+            --text-muted: #9c8e8e;
+
+            /* Palet Utama Merah Putih (Crimson & Deep Maroon) */
+            --red-primary: #dc2626;
+            --red-hover: #b91c1c;
+            --red-deep: #991b1b;
+            --red-deep-hover: #7f1d1d;
+            --red-soft: #fef2f2;
+            --red-soft-hover: #fee2e2;
+            --red-border: #fecaca;
+
+            /* Warna Peringatan Baris Asing (Warm Amber agar kontras dari tema Merah) */
+            --warn-main: #b45309;
+            --warn-soft: #fffbeb;
+            --warn-hover: #fef3c7;
+            --warn-border: #fcd34d;
+
+            /* Keluarga Font */
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+            /* Konstanta Kesejajaran Baris Editor 1:1 */
+            --editor-line-height: 28px;
+            --editor-pad-y: 12px;
+
+            /* Sudut & Bayangan Halus */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-pill: 9999px;
+
+            --shadow-xs: 0 1px 2px rgba(24, 17, 17, 0.04);
+            --shadow-sm: 0 2px 8px -2px rgba(153, 27, 27, 0.06), 0 1px 3px rgba(24, 17, 17, 0.04);
+            --shadow-md: 0 12px 26px -6px rgba(153, 27, 27, 0.10), 0 4px 10px -3px rgba(24, 17, 17, 0.05);
+            --shadow-lg: 0 22px 44px -10px rgba(24, 17, 17, 0.20);
+
+            /* Transisi Interaksi Halus */
+            --ease-out: cubic-bezier(0.2, 0, 0, 1);
+            --transition-fast: 160ms var(--ease-out);
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE STYLING
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .u-mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .u-hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar Bernuansa Merah-Putih Minimalis */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-subtle);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: var(--radius-pill);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--red-primary);
+        }
+
+        /* ==========================================================================
+           3. PITA MERAH PUTIH & HEADER UTAMA (BEM: .topbar)
+           ========================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        /* Garis Aksen Eksklusif Merah-Putih di Puncak Layar */
+        .topbar::before {
+            content: "";
+            display: block;
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--red-deep) 0%, var(--red-primary) 65%, #fca5a5 100%);
+        }
+
+        .topbar__inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .topbar__brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .topbar__logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--red-primary), var(--red-deep));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .topbar__title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .topbar__title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .topbar__edition-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            background-color: var(--red-soft);
+            color: var(--red-deep);
+            border: 1px solid var(--red-border);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .topbar__subtitle {
+            font-size: 0.775rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar__actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .topbar__tabs {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--bg-muted);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+        }
+
+        .topbar__tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .topbar__tab:hover {
+            color: var(--text-primary);
+        }
+
+        .topbar__tab--active {
+            background-color: var(--red-primary);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+        }
+
+        .topbar__tab--active:hover {
+            color: #ffffff;
+        }
+
+        .topbar__badge {
+            padding: 1px 7px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+        }
+
+        .topbar__tab--active .topbar__badge {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           4. LAYOUT KONTEN UTAMA & PANDUAN 3 LANGKAH
+           ========================================================================== */
+        .app-main {
+            flex: 1;
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .view-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 200ms var(--ease-out);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Panduan Singkat Bernuansa Putih-Merah */
+        .guide-bar {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--red-border);
+            border-left: 4px solid var(--red-primary);
+            border-radius: var(--radius-md);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .guide-bar__steps {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 24px;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        .guide-bar__step {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guide-bar__num {
+            width: 22px;
+            height: 22px;
+            border-radius: var(--radius-pill);
+            background-color: var(--red-primary);
+            color: #ffffff;
+            font-size: 0.725rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .guide-bar__num--deep {
+            background-color: var(--red-deep);
+        }
+
+        .guide-bar__close {
+            color: var(--text-muted);
+            padding: 4px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .guide-bar__close:hover {
+            background-color: var(--red-soft);
+            color: var(--red-primary);
+        }
+
+        /* ==========================================================================
+           5. METRIK RINGKASAN REAL-TIME (BEM: .metrics-grid)
+           ========================================================================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .metric-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-xs);
+            transition: border-color var(--transition-fast), transform var(--transition-fast);
+            text-align: left;
+        }
+
+        .metric-card--interactive {
+            cursor: pointer;
+        }
+
+        .metric-card--interactive:hover {
+            border-color: var(--red-border);
+            transform: translateY(-1px);
+        }
+
+        .metric-card--alert {
+            background-color: var(--warn-soft);
+            border-color: var(--warn-border);
+        }
+
+        .metric-card__label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .metric-card--alert .metric-card__label {
+            color: var(--warn-main);
+        }
+
+        .metric-card__value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+
+        .metric-card__value--red { color: var(--red-primary); }
+        .metric-card__value--maroon { color: var(--red-deep); }
+        .metric-card__value--warn { color: var(--warn-main); }
+
+        .metric-card__icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: var(--bg-muted);
+            color: var(--text-secondary);
+        }
+
+        .metric-card__icon--red {
+            background-color: var(--red-soft);
+            color: var(--red-primary);
+        }
+
+        .metric-card__icon--warn {
+            background-color: var(--warn-hover);
+            color: var(--warn-main);
+        }
+
+        /* ==========================================================================
+           6. DUAL-PANE SYNCHRONIZED WORKSPACE (BEM: .workspace & .editor-card)
+           ========================================================================== */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .editor-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .editor-card:focus-within {
+            border-color: #f87171;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.09), var(--shadow-sm);
+        }
+
+        .editor-card__header {
+            padding: 12px 16px;
+            background-color: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 52px;
+        }
+
+        .editor-card__header--output {
+            background: linear-gradient(to right, #fff5f5, #ffffff);
+            border-bottom-color: var(--red-border);
+        }
+
+        .editor-card__title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .editor-card__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-pill);
+            background-color: var(--red-primary);
+        }
+
+        .editor-card__dot--output {
+            background-color: var(--red-deep);
+        }
+
+        .editor-card__title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .editor-card__toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Viewport Editor — scroll-behavior: auto menjamin lompatan instan 0ms */
+        .editor-card__viewport {
+            position: relative;
+            display: flex;
+            height: 392px;
+            background-color: var(--bg-surface);
+        }
+
+        .editor-card__viewport--output {
+            background-color: #fffdfd;
+        }
+
+        .editor-card__gutter {
+            width: 48px;
+            padding: var(--editor-pad-y) 10px var(--editor-pad-y) 6px;
+            text-align: right;
+            background-color: var(--bg-subtle);
+            border-right: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            line-height: var(--editor-line-height);
+            user-select: none;
+            overflow: hidden;
+            flex-shrink: 0;
+            scroll-behavior: auto;
+        }
+
+        /* Garis bantu tipis (Ruled Lines) untuk pelacakan baris 1:1 */
+        .editor-card__textarea {
+            flex: 1;
+            height: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: var(--editor-pad-y) 52px var(--editor-pad-y) 14px;
+            font-size: 0.875rem;
+            line-height: var(--editor-line-height);
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+            overflow-y: auto;
+            scroll-behavior: auto;
+            background-color: transparent;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent calc(var(--editor-line-height) - 1px),
+                rgba(231, 226, 226, 0.55) calc(var(--editor-line-height) - 1px),
+                rgba(231, 226, 226, 0.55) var(--editor-line-height)
+            );
+            background-attachment: local;
+            background-position: 0 var(--editor-pad-y);
+            color: var(--text-primary);
+        }
+
+        .editor-card__textarea::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .editor-card__textarea--output {
+            font-weight: 700;
+            color: var(--red-deep);
+            letter-spacing: 0.02em;
+        }
+
+        /* Tombol Melayang Scroll Cepat Instan Atas & Bawah */
+        .quick-scroll {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .quick-scroll__btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border-medium);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-xs);
+            transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+        }
+
+        .quick-scroll__btn:hover {
+            background-color: var(--red-primary);
+            border-color: var(--red-primary);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .quick-scroll__btn:active {
+            transform: scale(0.93);
+        }
+
+        .editor-card__footer {
+            padding: 12px 16px;
+            background-color: var(--bg-subtle);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .editor-card__hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .editor-card__code-tag {
+            background-color: var(--red-soft);
+            color: var(--red-deep);
+            border: 1px solid var(--red-border);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           7. BUTTON SYSTEM MERAH PUTIH (BEM: .btn)
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn--xs {
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            border-radius: 7px;
+        }
+
+        .btn--md {
+            padding: 9px 18px;
+            font-size: 0.825rem;
+            font-weight: 700;
+            border-radius: 10px;
+        }
+
+        .btn--full {
+            width: 100%;
+        }
+
+        /* Tombol Merah Utama */
+        .btn--primary {
+            background-color: var(--red-primary);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
+        }
+
+        .btn--primary:hover {
+            background-color: var(--red-hover);
+        }
+
+        /* Tombol Merah Tua Eksklusif (Salin Kode) */
+        .btn--maroon {
+            background-color: var(--red-deep);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(153, 27, 27, 0.26);
+        }
+
+        .btn--maroon:hover {
+            background-color: var(--red-deep-hover);
+        }
+
+        /* Tombol Putih Beraksen Merah Lembut */
+        .btn--soft-red {
+            background-color: var(--red-soft);
+            color: var(--red-primary);
+            border: 1px solid var(--red-border);
+        }
+
+        .btn--soft-red:hover {
+            background-color: var(--red-soft-hover);
+        }
+
+        /* Tombol Putih Bersih Netral */
+        .btn--ghost {
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn--ghost:hover {
+            background-color: var(--bg-muted);
+            color: var(--text-primary);
+            border-color: var(--border-medium);
+        }
+
+        /* ==========================================================================
+           8. TABEL AUDIT & KOREKSI PINTAR (BEM: .panel-card & .data-table)
+           ========================================================================== */
+        .panel-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .panel-card__header {
+            padding: 16px 20px;
+            background-color: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .panel-card__title {
+            font-size: 0.925rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .panel-card__desc {
+            font-size: 0.775rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .panel-card__controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Kontrol Filter Segmented */
+        .segmented {
+            display: inline-flex;
+            background-color: var(--bg-muted);
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+        }
+
+        .segmented__btn {
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .segmented__btn:hover {
+            color: var(--text-primary);
+        }
+
+        .segmented__btn--active {
+            background-color: var(--red-primary);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .segmented__btn--active:hover {
+            color: #ffffff;
+        }
+
+        .segmented__btn--warn-active {
+            background-color: var(--bg-surface);
+            color: var(--warn-main);
+            font-weight: 700;
+            box-shadow: var(--shadow-xs);
+        }
+
+        /* Tabel Data */
+        .table-viewport {
+            position: relative;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            max-height: 420px;
+            overflow-y: auto;
+            scroll-behavior: auto;
+        }
+
+        .table-scroll--tall {
+            max-height: 560px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.835rem;
+        }
+
+        .data-table th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background-color: #faf6f6;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid #f5f1f1;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr {
+            transition: background-color var(--transition-fast);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #fff9f9;
+        }
+
+        .data-table__row--empty {
+            background-color: #fcfbfb;
+            color: var(--text-muted);
+        }
+
+        .data-table__row--unknown {
+            background-color: var(--warn-soft);
+        }
+
+        .data-table__row--unknown:hover {
+            background-color: var(--warn-hover) !important;
+        }
+
+        /* Chip Kode 7 Digit Merah Putih */
+        .code-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 7px;
+            background-color: var(--red-soft);
+            color: var(--red-deep);
+            border: 1px solid var(--red-border);
+            font-size: 0.78rem;
+            font-weight: 700;
+            transition: all var(--transition-fast);
+        }
+
+        .code-chip:hover {
+            background-color: var(--red-primary);
+            border-color: var(--red-primary);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .status-pill--warn {
+            background-color: var(--warn-hover);
+            color: var(--warn-main);
+            border: 1px solid var(--warn-border);
+        }
+
+        .empty-state {
+            padding: 44px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state__title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .empty-state__sub {
+            font-size: 0.78rem;
+            margin-top: 3px;
+        }
+
+        /* ==========================================================================
+           9. TAB 2: DIREKTORI 133 BANK & MANAJER ALIAS KUSTOM
+           ========================================================================== */
+        .directory-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .form-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 0.775rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-medium);
+            background-color: var(--bg-surface);
+            font-size: 0.85rem;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--red-primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+
+        .search-box {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-box--full {
+            width: 100%;
+        }
+
+        .search-box__icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box__input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            border-radius: 9px;
+            border: 1px solid var(--border-medium);
+            background-color: var(--bg-surface);
+            font-size: 0.825rem;
+            outline: none;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .search-box__input:focus {
+            border-color: var(--red-primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+
+        /* Filter Kategori Cepat */
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 12px 20px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .filter-pill {
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--bg-muted);
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-pill:hover {
+            color: var(--text-primary);
+            background-color: var(--border-light);
+        }
+
+        .filter-pill--active {
+            background-color: var(--red-primary);
+            color: #ffffff;
+            border-color: var(--red-primary);
+            font-weight: 700;
+        }
+
+        .filter-pill--active:hover {
+            color: #ffffff;
+            background-color: var(--red-hover);
+        }
+
+        .alias-tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .alias-tag {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background-color: var(--bg-muted);
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .alias-tag--primary {
+            background-color: var(--red-soft);
+            color: var(--red-deep);
+            border: 1px solid var(--red-border);
+            font-weight: 700;
+        }
+
+        .custom-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .custom-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .custom-item__alias {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .custom-item__meta {
+            font-size: 0.72rem;
+            color: var(--red-deep);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .custom-item__del {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .custom-item__del:hover {
+            background-color: var(--red-soft);
+            color: var(--red-primary);
+        }
+
+        /* ==========================================================================
+           10. SMART BANK PICKER MODAL
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background-color: rgba(24, 17, 17, 0.48);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 140ms var(--ease-out);
+        }
+
+        .modal-dialog {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-top: 4px solid var(--red-primary);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 540px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+        }
+
+        .modal-dialog__header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: var(--bg-subtle);
+        }
+
+        .modal-dialog__raw-badge {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background-color: var(--red-soft);
+            color: var(--red-deep);
+            border: 1px solid var(--red-border);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .modal-dialog__search {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .modal-dialog__list {
+            overflow-y: auto;
+            max-height: 340px;
+        }
+
+        .picker-option {
+            width: 100%;
+            padding: 11px 20px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid #f5f1f1;
+            transition: background-color var(--transition-fast);
+        }
+
+        .picker-option:hover, .picker-option:focus {
+            background-color: var(--red-soft);
+            outline: none;
+        }
+
+        .picker-option__name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .picker-option__sub {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 1px;
+        }
+
+        .picker-option__code {
+            padding: 3px 9px;
+            border-radius: 6px;
+            background-color: var(--red-soft);
+            color: var(--red-deep);
+            border: 1px solid var(--red-border);
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .modal-dialog__footer {
+            padding: 10px 20px;
+            background-color: var(--bg-subtle);
+            border-top: 1px solid var(--border-light);
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ==========================================================================
+           11. TOAST NOTIFICATIONS & PLAKAT HAK CIPTA RESMI RIZKY FADILAH KC PIK
+           ========================================================================== */
+        .toast-stack {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            max-width: 380px;
+            background-color: #181111;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border-left: 4px solid var(--red-primary);
+            transform: translateY(10px);
+            opacity: 0;
+            transition: all 200ms var(--ease-out);
+        }
+
+        .toast--visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast--success { border-left-color: var(--red-primary); }
+        .toast--warning { border-left-color: #f59e0b; }
+        .toast--info    { border-left-color: #ef4444; }
+
+        /* Footer & Plakat Hak Cipta Eksklusif */
+        .app-footer {
+            margin-top: auto;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border-light);
+            padding: 20px 24px;
+        }
+
+        .app-footer__inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .copyright-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            background-color: var(--red-soft);
+            border: 1px solid var(--red-border);
+            color: var(--red-deep);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .copyright-badge__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-pill);
+            background-color: var(--red-primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+        }
+
+        .app-footer__meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           12. RESPONSIVE BREAKPOINTS
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .directory-grid {
+                grid-template-columns: 1fr;
+            }
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar__inner {
+                padding: 10px 16px;
+                height: auto;
+                flex-wrap: wrap;
+            }
+            .topbar__subtitle {
+                display: none;
+            }
+            .app-main {
+                padding: 16px;
+            }
+            .metrics-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .metric-card {
+                padding: 12px;
+            }
+            .metric-card__value {
+                font-size: 1.15rem;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .editor-card__footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .app-footer__inner {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Area Notifikasi Pop-up -->
+    <div id="toastArea" class="toast-stack" aria-live="polite"></div>
+
+    <!-- ================= HEADER MERAH PUTIH & IDENTITAS KC PIK ================= -->
+    <header class="topbar">
+        <div class="topbar__inner">
+            <div class="topbar__brand">
+                <div class="topbar__logo" aria-hidden="true">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="topbar__title-row">
+                        <h1 class="topbar__title">Rubah Kode Bank</h1>
+                        <span class="topbar__edition-pill">RIZKY FADILAH &bull; </span>
+                    </div>
+                    <p class="topbar__subtitle">Konverter Presisi Nama Bank ke Sandi 7 Digit (133 Bank Resmi)</p>
+                </div>
+            </div>
+
+            <nav class="topbar__actions" aria-label="Menu Utama">
+                <div class="topbar__tabs" role="tablist">
+                    <button id="tabMainBtn" type="button" role="tab" aria-selected="true" onclick="openTab('main')" class="topbar__tab topbar__tab--active">
+                        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                        <span>Konverter</span>
+                    </button>
+                    <button id="tabListBtn" type="button" role="tab" aria-selected="false" onclick="openTab('list')" class="topbar__tab">
+                        <span>Master Bank</span>
+                        <span id="totalBankBadge" class="topbar__badge u-mono">133</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="app-main">
+
+        <!-- ==================== TAB 1: WORKSPACE KONVERTER ==================== -->
+        <section id="viewMain" class="view-section">
+
+            <!-- Panduan Singkat 3 Langkah -->
+            <div id="guideBanner" class="guide-bar">
+                <div class="guide-bar__steps">
+                    <span class="guide-bar__step">
+                        <span class="guide-bar__num">1</span>
+                        <span>Tempel barisan nama bank dari Excel di panel kiri</span>
+                    </span>
+                    <span class="guide-bar__step">
+                        <span class="guide-bar__num">2</span>
+                        <span>Otomatis berubah sejajar <strong>1:1</strong> mengacu pada <strong>133 Bank</strong></span>
+                    </span>
+                    <span class="guide-bar__step">
+                        <span class="guide-bar__num guide-bar__num--deep">3</span>
+                        <span>Klik <strong>Salin Semua Kode</strong> — murni 7 digit tanpa tanda kutip</span>
+                    </span>
+                </div>
+                <button type="button" onclick="dismissGuide()" class="guide-bar__close" title="Sembunyikan panduan">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Panel Metrik Real-time -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div>
+                        <div class="metric-card__label">Total Baris Input</div>
+                        <div id="statTotalLines" class="metric-card__value u-mono">0</div>
+                    </div>
+                    <div class="metric-card__icon">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div>
+                        <div class="metric-card__label">Berhasil Dikenali</div>
+                        <div id="statMatchedLines" class="metric-card__value metric-card__value--red u-mono">0</div>
+                    </div>
+                    <div class="metric-card__icon metric-card__icon--red">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                </div>
+
+                <button type="button" id="statUnknownCard" onclick="jumpToUnknown()" class="metric-card metric-card--interactive" title="Klik untuk melihat baris yang belum dikenali">
+                    <div>
+                        <div class="metric-card__label">Perlu Dicek / Asing</div>
+                        <div id="statUnknownLines" class="metric-card__value u-mono">0</div>
+                    </div>
+                    <div id="statUnknownIcon" class="metric-card__icon">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openTab('list')" class="metric-card metric-card--interactive" title="Kelola kamus singkatan khusus Anda">
+                    <div>
+                        <div class="metric-card__label">Singkatan Kustom</div>
+                        <div id="statCustomCount" class="metric-card__value metric-card__value--maroon u-mono">0</div>
+                    </div>
+                    <div class="metric-card__icon metric-card__icon--red">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                    </div>
+                </button>
+            </div>
+
+            <!-- DUA PANEL UTAMA: INPUT KIRI & OUTPUT KANAN -->
+            <div class="workspace">
+
+                <!-- PANEL KIRI: INPUT NAMA BANK -->
+                <div class="editor-card">
+                    <div class="editor-card__header">
+                        <div class="editor-card__title-group">
+                            <span class="editor-card__dot"></span>
+                            <h2 class="editor-card__title">Input Daftar Nama Bank</h2>
+                        </div>
+                        <div class="editor-card__toolbar">
+                            <button type="button" onclick="pasteFromClipboard()" class="btn btn--xs btn--ghost" title="Tempel dari Clipboard">
+                                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                <span>Tempel</span>
+                            </button>
+                            <button type="button" onclick="fillSampleData()" class="btn btn--xs btn--soft-red">
+                                Isi Contoh
+                            </button>
+                            <button type="button" onclick="clearAllInput()" class="btn btn--xs btn--ghost">
+                                Bersihkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-card__viewport">
+                        <div id="leftGutter" class="editor-card__gutter u-mono" aria-hidden="true">1</div>
+                        <textarea
+                            id="bankInput"
+                            spellcheck="false"
+                            aria-label="Daftar Nama Bank"
+                            placeholder="Tempel (Ctrl+V) barisan nama bank dari Excel di sini...&#10;&#10;Contoh:&#10;ARTHA GRAHA&#10;BCA&#10;BRI&#10;MANDIRI&#10;BPD SUMSEL BABEL SYARIAH"
+                            oninput="handleInputDebounced()"
+                            onscroll="syncScroll('left')"
+                            class="editor-card__textarea"
+                        ></textarea>
+
+                        <!-- Navigasi Cepat Instan (0ms) ke Paling Atas & Paling Bawah -->
+                        <div class="quick-scroll">
+                            <button type="button" onclick="quickScroll('bankInput', 'top')" title="Langsung ke Paling Atas" class="quick-scroll__btn">
+                                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="quickScroll('bankInput', 'bottom')" title="Langsung ke Paling Bawah" class="quick-scroll__btn">
+                                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 13l-7 7-7-7m14-8l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-card__footer">
+                        <span class="editor-card__hint">Konversi otomatis &bull; Baris kosong dijaga sejajar 1:1</span>
+                        <button type="button" onclick="convertBanks(true)" class="btn btn--md btn--primary">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Rubah Nama Bank</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PANEL KANAN: OUTPUT KODE BANK 7 DIGIT -->
+                <div class="editor-card">
+                    <div class="editor-card__header editor-card__header--output">
+                        <div class="editor-card__title-group">
+                            <span class="editor-card__dot editor-card__dot--output"></span>
+                            <h2 class="editor-card__title">Hasil Kode Bank (7 Digit)</h2>
+                        </div>
+                        <div class="editor-card__toolbar">
+                            <button type="button" onclick="downloadOutputTxt()" class="btn btn--xs btn--ghost" title="Unduh hasil sebagai file teks (.txt)">
+                                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                <span>Unduh .TXT</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-card__viewport editor-card__viewport--output">
+                        <div id="rightGutter" class="editor-card__gutter u-mono" aria-hidden="true">1</div>
+                        <textarea
+                            id="codeOutput"
+                            readonly
+                            spellcheck="false"
+                            aria-label="Hasil Kode Bank 7 Digit"
+                            placeholder="Hasil kode 7 digit akan tampil sejajar di sini...&#10;&#10;0370028&#10;0140397&#10;0020307&#10;0080017&#10;1209923"
+                            onscroll="syncScroll('right')"
+                            class="editor-card__textarea editor-card__textarea--output u-mono"
+                        ></textarea>
+
+                        <!-- Navigasi Cepat Instan (0ms) ke Paling Atas & Paling Bawah -->
+                        <div class="quick-scroll">
+                            <button type="button" onclick="quickScroll('codeOutput', 'top')" title="Langsung ke Paling Atas" class="quick-scroll__btn">
+                                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="quickScroll('codeOutput', 'bottom')" title="Langsung ke Paling Bawah" class="quick-scroll__btn">
+                                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 13l-7 7-7-7m14-8l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-card__footer">
+                        <span class="editor-card__hint">Format murni angka tanpa kutip (<code class="editor-card__code-tag u-mono">'</code>)</span>
+                        <button type="button" onclick="copyOutputCodes()" class="btn btn--md btn--maroon">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <span>Salin Semua Kode</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TABEL AUDIT & KOREKSI PINTAR PER BARIS -->
+            <div id="checkTableSection" class="panel-card">
+                <div class="panel-card__header">
+                    <div>
+                        <h2 class="panel-card__title">Rincian Pengecekan &amp; Koreksi Cepat</h2>
+                        <p class="panel-card__desc">Jika ada singkatan khusus yang belum dikenal, klik <strong>Pilih Bank</strong> pada baris tersebut agar otomatis diingat seterusnya.</p>
+                    </div>
+
+                    <div class="panel-card__controls">
+                        <div class="segmented" role="group" aria-label="Filter Baris">
+                            <button type="button" id="filterAllBtn" onclick="setRowFilter('all')" class="segmented__btn segmented__btn--active">
+                                Semua Baris
+                            </button>
+                            <button type="button" id="filterErrBtn" onclick="setRowFilter('unknown')" class="segmented__btn">
+                                <span>Belum Dikenal</span>
+                                <span id="unknownFilterCount" class="u-mono">(0)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-viewport">
+                    <div id="checkTableScroll" class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 68px; text-align: center;">Baris</th>
+                                    <th>Input Nama di Excel</th>
+                                    <th>Terdeteksi Sebagai Bank Resmi</th>
+                                    <th style="width: 150px;">Kode 7 Digit</th>
+                                    <th style="width: 190px; text-align: right;">Koreksi / Ingat Alias</th>
+                                </tr>
+                            </thead>
+                            <tbody id="checkTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Navigasi Cepat Instan Tabel -->
+                    <div id="tableScrollBtns" class="quick-scroll u-hidden">
+                        <button type="button" onclick="quickScroll('checkTableScroll', 'top')" title="Langsung ke Baris Pertama" class="quick-scroll__btn">
+                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
+                            </svg>
+                        </button>
+                        <button type="button" onclick="quickScroll('checkTableScroll', 'bottom')" title="Langsung ke Baris Terakhir" class="quick-scroll__btn">
+                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 13l-7 7-7-7m14-8l-7 7-7-7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: DIREKTORI 133 BANK & KAMUS KUSTOM ==================== -->
+        <section id="viewList" class="view-section u-hidden">
+            <div class="directory-grid">
+
+                <!-- KOLOM KIRI: TAMBAH & KELOLA SINGKATAN KUSTOM -->
+                <aside class="form-card">
+                    <div style="border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
+                        <h2 class="panel-card__title">Kamus Singkatan Kantor</h2>
+                        <p class="panel-card__desc">Tambahkan singkatan khusus Excel Anda agar langsung dikonversi otomatis.</p>
+                    </div>
+
+                    <form onsubmit="saveNewCustomBank(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="form-group">
+                            <label for="newAliasInput" class="form-label">Singkatan / Tulisan di Excel *</label>
+                            <input type="text" id="newAliasInput" required placeholder="Contoh: BAG PIK" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="newCodeInput" class="form-label">Kode Bank 7 Digit *</label>
+                            <input type="text" id="newCodeInput" required pattern="[0-9]{7}" maxlength="7" placeholder="Contoh: 0370028" class="form-input u-mono" style="font-weight: 700;">
+                        </div>
+                        <div class="form-group">
+                            <label for="newNameInput" class="form-label">Keterangan Nama Bank *</label>
+                            <input type="text" id="newNameInput" required placeholder="Contoh: PT. Bank Artha Graha Internasional, Tbk" class="form-input">
+                        </div>
+                        <button type="submit" class="btn btn--md btn--primary btn--full">
+                            Simpan ke Kamus Lokal
+                        </button>
+                    </form>
+
+                    <div style="border-top: 1px solid var(--border-light); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">
+                                Tersimpan (<span id="customCountLabel" class="u-mono">0</span>)
+                            </span>
+                            <button type="button" id="clearCustomBtn" onclick="resetCustomAliases()" class="u-hidden" style="font-size: 0.75rem; font-weight: 700; color: var(--red-primary);">
+                                Reset Semua
+                            </button>
+                        </div>
+                        <div id="customAliasContainer" class="custom-list"></div>
+                    </div>
+                </aside>
+
+                <!-- KOLOM KANAN: TABEL DIREKTORI 133 BANK SESUAI BANK.XLSM -->
+                <div class="panel-card">
+                    <div class="panel-card__header">
+                        <div>
+                            <h2 class="panel-card__title">Tabel Master 133 Bank Resmi</h2>
+                            <p class="panel-card__desc">Klik pada tombol angka kode 7 digit untuk langsung menyalin ke clipboard.</p>
+                        </div>
+                        <div class="search-box">
+                            <svg class="search-box__icon" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                id="bankSearchInput"
+                                oninput="renderBankDirectory()"
+                                placeholder="Cari Artha Graha, Sumsel, BCA, 0370028..."
+                                class="search-box__input"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Filter Kategori Cepat -->
+                    <div class="filter-pills" role="group" aria-label="Kategori Bank">
+                        <button type="button" data-cat="all" onclick="setDirectoryCategory('all')" class="filter-pill filter-pill--active">Semua (133)</button>
+                        <button type="button" data-cat="kustom" onclick="setDirectoryCategory('kustom')" class="filter-pill">Kamus Kustom</button>
+                        <button type="button" data-cat="bpd" onclick="setDirectoryCategory('bpd')" class="filter-pill">BPD Daerah</button>
+                        <button type="button" data-cat="syariah" onclick="setDirectoryCategory('syariah')" class="filter-pill">Syariah &amp; UUS</button>
+                        <button type="button" data-cat="umum" onclick="setDirectoryCategory('umum')" class="filter-pill">Nasional, Digital &amp; Asing</button>
+                    </div>
+
+                    <div class="table-viewport">
+                        <div id="directoryScroll" class="table-scroll table-scroll--tall">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 210px;">Nama Singkat Excel</th>
+                                        <th style="width: 135px;">Kode 7 Digit</th>
+                                        <th>Nama Resmi Bank &amp; Kata Kunci</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="directoryBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Navigasi Cepat Instan Direktori -->
+                        <div class="quick-scroll">
+                            <button type="button" onclick="quickScroll('directoryScroll', 'top')" title="Langsung ke Paling Atas" class="quick-scroll__btn">
+                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="quickScroll('directoryScroll', 'bottom')" title="Langsung ke Paling Bawah" class="quick-scroll__btn">
+                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 13l-7 7-7-7m14-8l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MODAL PENCARIAN CEPAT KOREKSI BANK ================= -->
+    <div id="bankPickerModal" class="modal-backdrop u-hidden" onclick="handleModalBackdropClick(event)" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-dialog">
+            <div class="modal-dialog__header">
+                <div>
+                    <h3 id="modalTitle" class="panel-card__title">Pilih Bank yang Tepat</h3>
+                    <div style="font-size: 0.775rem; color: var(--text-secondary); margin-top: 2px;">
+                        Memetakan tulisan: <span id="pickerTargetRaw" class="modal-dialog__raw-badge"></span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBankPicker()" class="guide-bar__close" title="Tutup (Esc)">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-dialog__search">
+                <div class="search-box search-box--full">
+                    <svg class="search-box__icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input
+                        type="text"
+                        id="pickerSearchInput"
+                        oninput="renderPickerOptions()"
+                        onkeydown="handlePickerKeydown(event)"
+                        placeholder="Ketik nama singkat, nama resmi, atau kode 7 digit (Enter untuk pilih)..."
+                        class="search-box__input"
+                    >
+                </div>
+            </div>
+
+            <div id="pickerListContainer" class="modal-dialog__list"></div>
+
+            <div class="modal-dialog__footer">
+                <span>Otomatis diingat di kamus lokal browser Anda</span>
+                <span class="u-mono" style="font-size: 0.7rem;">ESC untuk batal</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PLAKAT HAK CIPTA RESMI RIZKY FADILAH KC PIK ================= -->
+    <footer class="app-footer">
+        <div class="app-footer__inner">
+            <div class="copyright-badge">
+                <span class="copyright-badge__dot" aria-hidden="true"></span>
+                <span>&copy; 2026 Rizky Fadilah &mdash; Back Office. Hak Cipta Dilindungi.</span>
+            </div>
+            <div class="app-footer__meta">
+                Sistem Konverter 133 Sandi Kliring Bank &bull; Berjalan Offline
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= ENGINE DATA 133 BANK & LOGIKA VANILLA JAVASCRIPT ================= -->
+    <script>
+        /**
+         * =========================================================================
+         * 1. DATABASE MASTER 133 BANK (100% DISESUAIKAN DENGAN FILE BANK.XLSM)
+         * =========================================================================
+         * Mengacu penuh pada sheet "List Nama Bank" (133 Baris Bank).
+         * Properti shariaMode:
+         * - "only" : Bank Syariah / UUS yang punya induk konvensional (hanya cocok jika input memuat kata syariah/uus atau akronim khusus)
+         * - "both" : Bank yang beroperasi penuh secara Syariah / daerah konversi (cocok dengan atau tanpa kata "Syariah")
+         * - "none" : Bank Konvensional umum
+         */
+        const BANK_DATA = [
+            { shortName: "BRI", code: "0020307", name: "PT. BANK RAKYAT INDONESIA (PERSERO), TBK", shariaMode: "none", aliases: ["bri", "bank bri", "rakyat indonesia", "britama", "simpedes", "brimo"] },
+            { shortName: "MANDIRI", code: "0080017", name: "PT. BANK MANDIRI (PERSERO), TBK", shariaMode: "none", aliases: ["mandiri", "bank mandiri", "livin", "bmri"] },
+            { shortName: "BNI", code: "0090010", name: "PT. BANK NEGARA INDONESIA (PERSERO), TBK", shariaMode: "none", aliases: ["bni", "bank bni", "negara indonesia", "bni 46", "bni46", "wondr", "taplus"] },
+            { shortName: "DANAMON", code: "0110042", name: "PT. BANK DANAMON INDONESIA, TBK", shariaMode: "none", aliases: ["danamon", "bank danamon", "danamon indonesia", "dbank"] },
+            { shortName: "DANAMON SYARIAH", code: "0119920", name: "PT. BANK DANAMON INDONESIA UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["danamon syariah", "bank danamon syariah", "danamon uus", "bank danamon uus"] },
+            { shortName: "PERMATA", code: "0130475", name: "PT. BANK PERMATA, TBK", shariaMode: "none", aliases: ["permata", "bank permata", "permatabank", "permata bank"] },
+            { shortName: "PERMATA SYARIAH", code: "0139926", name: "PT. BANK PERMATA, TBK UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["permata syariah", "bank permata syariah", "permata uus", "bank permata uus"] },
+            { shortName: "BCA", code: "0140397", name: "PT. BANK CENTRAL ASIA, TBK", shariaMode: "none", aliases: ["bca", "bank bca", "central asia", "klikbca", "mybca"] },
+            { shortName: "MAYBANK", code: "0160131", name: "PT. BANK MAYBANK INDONESIA, TBK", shariaMode: "none", aliases: ["maybank", "bank maybank", "maybank indonesia", "bii", "bank internasional indonesia"] },
+            { shortName: "MAYBANK SYARIAH", code: "0169925", name: "PT. BANK MAYBANK INDONESIA, TBK UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["maybank syariah", "bank maybank syariah", "maybank uus", "bank maybank uus", "bii syariah"] },
+            { shortName: "PANIN", code: "0190017", name: "PT. PAN INDONESIA BANK", shariaMode: "none", aliases: ["panin", "panin bank", "bank panin", "pan indonesia", "paninbank"] },
+            { shortName: "CIMB NIAGA", code: "0220026", name: "PT. BANK CIMB NIAGA", shariaMode: "none", aliases: ["cimb niaga", "cimb", "bank cimb", "bank cimb niaga", "niaga", "octo"] },
+            { shortName: "CIMB NIAGA SYARIAH", code: "0229920", name: "PT. BANK CIMB NIAGA, TBK UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["cimb niaga syariah", "cimb syariah", "bank cimb syariah", "cimb uus", "cimb niaga uus"] },
+            { shortName: "UOB", code: "0230016", name: "PT. BANK UOB INDONESIA", shariaMode: "none", aliases: ["uob", "bank uob", "uob indonesia", "uob buana", "tmrw"] },
+            { shortName: "OCBC", code: "0280024", name: "PT. BANK OCBC NISP, TBK", shariaMode: "none", aliases: ["ocbc", "ocbc nisp", "bank ocbc", "bank ocbc nisp", "nisp", "ocbc indonesia"] },
+            { shortName: "OCBC NISP SYARIAH", code: "0289928", name: "PT. BANK OCBC NISP, TBK UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["ocbc nisp syariah", "ocbc syariah", "bank ocbc syariah", "ocbc uus", "ocbc nisp uus", "nisp syariah"] },
+            { shortName: "CITIBANK", code: "0310305", name: "CITIBANK, N.A.", shariaMode: "none", aliases: ["citibank", "citi", "citi bank"] },
+            { shortName: "JPMORGAN CHASE BANK", code: "0320308", name: "JPMORGAN CHASE BANK, N.A.", shariaMode: "none", aliases: ["jpmorgan chase bank", "jpmorgan", "jp morgan", "jpmorgan bank", "chase"] },
+            { shortName: "BANK OF AMERICA", code: "0330301", name: "BANK OF AMERICA, N.A.", shariaMode: "none", aliases: ["bank of america", "boa"] },
+            { shortName: "CCBI", code: "0360300", name: "PT. BANK CHINA CONSTRUCTION BANK INDONESIA, TBK.", shariaMode: "none", aliases: ["ccbi", "ccb", "ccb indonesia", "china construction", "china construction bank", "windu"] },
+            { shortName: "ARTHA GRAHA", code: "0370028", name: "PT. BANK ARTHA GRAHA INTERNASIONAL, TBK", shariaMode: "none", aliases: ["artha graha", "arthagraha", "bank artha graha", "artha graha internasional", "bag", "agi"] },
+            { shortName: "BANGKOK BANK PUBLIC", code: "0400309", name: "BANGKOK BANK PUBLIC, CO. LTD.", shariaMode: "none", aliases: ["bangkok bank public", "bangkok bank", "bangkok"] },
+            { shortName: "HSBC", code: "0410302", name: "PT. BANK HSBC INDONESIA", shariaMode: "none", aliases: ["hsbc", "bank hsbc", "hsbc indonesia", "ekonomi raharja"] },
+            { shortName: "MUFG", code: "0420305", name: "MUFG BANK, LTD.", shariaMode: "none", aliases: ["mufg", "bank mufg", "mitsubishi", "botm", "tokyo mitsubishi"] },
+            { shortName: "SMBC", code: "2130101", name: "PT. BANK SMBC INDONESIA TBK", shariaMode: "none", aliases: ["smbc", "bank smbc", "smbc indonesia", "btpn", "bank btpn", "jenius", "btpn jenius", "sumitomo", "tabungan pensiunan nasional"] },
+            { shortName: "DBS", code: "0460307", name: "PT. BANK DBS INDONESIA", shariaMode: "none", aliases: ["dbs", "bank dbs", "dbs indonesia", "digibank"] },
+            { shortName: "BANK RESONA", code: "0470300", name: "PT. BANK RESONA PERDANIA", shariaMode: "none", aliases: ["bank resona", "resona", "resona perdania"] },
+            { shortName: "BANK MIZUHO", code: "0480303", name: "PT. BANK MIZUHO INDONESIA", shariaMode: "none", aliases: ["bank mizuho", "mizuho", "mizuho indonesia"] },
+            { shortName: "STANDARD CHARETERED", code: "0500306", name: "STANDARD CHARTERED BANK", shariaMode: "none", aliases: ["standard charetered", "standard chartered", "standchard", "stanchart", "scb"] },
+            { shortName: "ROYAL BANK", code: "0520302", name: "THE ROYAL BANK OF SCOTLAND N.V.", shariaMode: "none", aliases: ["royal bank", "rbs", "royal bank of scotland"] },
+            { shortName: "CAPITAL", code: "0540308", name: "PT. BANK CAPITAL INDONESIA", shariaMode: "none", aliases: ["capital", "bank capital", "capital indonesia"] },
+            { shortName: "BANK BNP", code: "0570307", name: "PT. BANK BNP PARIBAS INDONESIA", shariaMode: "none", aliases: ["bank bnp", "bnp paribas", "paribas"] },
+            { shortName: "BANK ANZ", code: "0610306", name: "PT. BANK ANZ INDONESIA", shariaMode: "none", aliases: ["bank anz", "anz", "anz indonesia"] },
+            { shortName: "DEUTSCHE BANK", code: "0670304", name: "DEUTSCHE BANK, A.G.", shariaMode: "none", aliases: ["deutsche bank", "deutsche"] },
+            { shortName: "BANK OF CHINA (HONGKONG)", code: "0690300", name: "BANK OF CHINA (HONG KONG) LIMITED CABANG JAKARTA", shariaMode: "none", aliases: ["bank of china (hongkong)", "bank of china", "boc", "boc limited"] },
+            { shortName: "BUMI ARTA", code: "0760010", name: "PT. BANK BUMI ARTA", shariaMode: "none", aliases: ["bumi arta", "bumiarta", "bank bumi arta", "bba"] },
+            { shortName: "BANK ANTARDAERAH", code: "0880055", name: "PT. BANK ANTARDAERAH", shariaMode: "none", aliases: ["bank antardaerah", "antardaerah", "antar daerah", "bank antar daerah"] },
+            { shortName: "RABOBANK", code: "0890016", name: "PT. BANK RABOBANK INTERNASIONAL INDONESIA", shariaMode: "none", aliases: ["rabobank", "bank rabobank", "rabobank internasional"] },
+            { shortName: "JTRUST", code: "0950011", name: "PT. BANK JTRUST INDONESIA, TBK", shariaMode: "none", aliases: ["jtrust", "j trust", "bank jtrust", "mutiara", "bank mutiara"] },
+            { shortName: "MAYAPADA", code: "0970017", name: "PT. BANK MAYAPADA INTERNASIONAL, TBK", shariaMode: "none", aliases: ["mayapada", "bank mayapada", "mayapada internasional"] },
+            { shortName: "BPD DKI", code: "1110012", name: "PT. BPD DKI", shariaMode: "none", aliases: ["bpd dki", "bank dki", "dki", "dki jakarta", "bank jakarta", "jakone"] },
+            { shortName: "BPD DKI SYARIAH", code: "1119916", name: "PT. BPD DKI UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd dki syariah", "bank dki syariah", "dki syariah", "bank dki uus", "bpd dki uus", "dki uus"] },
+            { shortName: "BPD YOGYAKARTA", code: "1120015", name: "PT. BPD YOGYAKARTA", shariaMode: "none", aliases: ["bpd yogyakarta", "bpd diy", "bank bpd diy", "bank diy", "diy", "bank yogyakarta", "yogyakarta", "bpd jogja", "bank jogja", "jogja"] },
+            { shortName: "BPD YOGYAKARTA SYARIAH", code: "1129922", name: "PT. BPD YOGYAKARTA UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd yogyakarta syariah", "bpd diy syariah", "bank bpd diy syariah", "diy syariah", "bpd diy uus", "diy uus", "yogyakarta syariah", "jogja syariah", "bpd yogyakarta uus"] },
+            { shortName: "BPD JAWA TENGAH", code: "1130348", name: "PT. BPD JAWA TENGAH", shariaMode: "none", aliases: ["bpd jawa tengah", "bank jateng", "bpd jateng", "jateng", "bank jawa tengah", "jawa tengah"] },
+            { shortName: "BPD JAWA TENGAH SYARIAH", code: "1139925", name: "PT. BPD JAWA TENGAH UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd jawa tengah syariah", "bank jateng syariah", "bpd jateng syariah", "jateng syariah", "bank jateng uus", "bpd jateng uus", "jateng uus", "jawa tengah syariah"] },
+            { shortName: "BPD JAWA TIMUR", code: "1140011", name: "PT. BPD JAWA TIMUR", shariaMode: "none", aliases: ["bpd jawa timur", "bank jatim", "bpd jatim", "jatim", "bank jawa timur", "jawa timur"] },
+            { shortName: "BPD JAWA TIMUR SYARIAH", code: "1149928", name: "PT. BPD JAWA TIMUR UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd jawa timur syariah", "bank jatim syariah", "bpd jatim syariah", "jatim syariah", "bank jatim uus", "bpd jatim uus", "jatim uus", "jawa timur syariah"] },
+            { shortName: "BPD JAMBI", code: "1150014", name: "PT. BPD JAMBI", shariaMode: "none", aliases: ["bpd jambi", "bank jambi", "jambi"] },
+            { shortName: "BPD JAMBI SYARIAH", code: "1150014", name: "PT. BPD JAMBI UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd jambi syariah", "bank jambi syariah", "jambi syariah", "bpd jambi uus", "bank jambi uus", "jambi uus"] },
+            { shortName: "BPD ACEH", code: "1160017", name: "PT. BPD ACEH", shariaMode: "none", aliases: ["bpd aceh", "bank aceh", "aceh", "bpd nad"] },
+            { shortName: "BPD ACEH SYARIAH", code: "1169924", name: "PT. BANK ACEH SYARIAH", shariaMode: "only", aliases: ["bpd aceh syariah", "bank aceh syariah", "aceh syariah", "aceh uus", "bpd aceh uus"] },
+            { shortName: "BPD SUMATERA UTARA", code: "1170010", name: "PT. BPD SUMATERA UTARA", shariaMode: "none", aliases: ["bpd sumatera utara", "bank sumut", "bpd sumut", "sumut", "bank sumatera utara", "sumatera utara"] },
+            { shortName: "BPD SUMATERA UTARA SYARIAH", code: "1179927", name: "PT. BPD SUMATERA UTARA UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd sumatera utara syariah", "bank sumut syariah", "bpd sumut syariah", "sumut syariah", "bpd sumut uus", "sumut uus", "sumatera utara syariah"] },
+            { shortName: "BPD SUMATERA BARAT", code: "1180013", name: "PT. BPD SUMATERA BARAT", shariaMode: "none", aliases: ["bpd sumatera barat", "bank nagari", "nagari", "bpd nagari", "bpd sumbar", "bank sumbar", "sumbar", "sumatera barat"] },
+            { shortName: "BPD SUMATERA BARAT SYARIAH", code: "1189933", name: "PT. BPD SUMATERA BARAT UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd sumatera barat syariah", "bank nagari syariah", "nagari syariah", "bank nagari uus", "nagari uus", "bpd sumbar syariah", "sumbar syariah", "bpd sumbar uus", "sumatera barat syariah"] },
+            { shortName: "BPD RIAU KEPRI", code: "1190016", name: "PT. BPD RIAU KEPRI", shariaMode: "both", aliases: ["bpd riau kepri", "bank riau", "bank riau kepri", "bank riau kepri syariah", "bpd riau", "bpd riau kepri syariah", "riau kepri", "riau kepri syariah", "riau syariah", "riau", "brks", "brk syariah"] },
+            { shortName: "BPD SUMSEL BABEL", code: "1200142", name: "PT. BPD SUMATERA SELATAN DAN BANGKA BELITUNG", shariaMode: "none", aliases: ["bpd sumsel babel", "bpd sumsel", "bpd sumsel dan babel", "bank sumsel", "bank sumsel babel", "sumsel babel", "sumsel", "bsb", "bpd sumatera selatan", "sumatera selatan", "bangka belitung"] },
+            { shortName: "BPD SUMSEL BABEL SYARIAH", code: "1209923", name: "PT. BPD SUMSEL DAN BABEL UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd sumsel babel syariah", "bpd sumsel syariah", "bpd sumsel dan babel syariah", "bpd sumsel babel uus", "bpd sumsel uus", "bank sumsel syariah", "bank sumsel babel syariah", "sumsel syariah", "sumsel uus", "bsb syariah", "sumatera selatan syariah"] },
+            { shortName: "BPD LAMPUNG", code: "1210051", name: "PT. BPD LAMPUNG", shariaMode: "none", aliases: ["bpd lampung", "bank lampung", "lampung"] },
+            { shortName: "BPD KALIMATAN SELATAN", code: "1220012", name: "PT. BPD KALIMANTAN SELATAN", shariaMode: "none", aliases: ["bpd kalimatan selatan", "bpd kalimantan selatan", "bank kalimantan selatan", "kalimantan selatan", "kalimatan selatan", "bpd kalsel", "bank kalsel", "kalsel"] },
+            { shortName: "BPD KALIMATAN SELATAN SYARIAH", code: "1229929", name: "PT. BPD KALIMANTAN SELATAN UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd kalimatan selatan syariah", "bpd kalimantan selatan syariah", "kalimantan selatan syariah", "bpd kalsel syariah", "bank kalsel syariah", "kalsel syariah", "bpd kalsel uus", "kalsel uus"] },
+            { shortName: "BPD KALIMATAN BARAT", code: "1230015", name: "PT. BPD KALIMANTAN BARAT", shariaMode: "none", aliases: ["bpd kalimatan barat", "bank kalimantan barat", "kalimantan barat", "bpd kalbar", "bank kalbar", "kalbar"] },
+            { shortName: "BPD KALIMATAN BARAT SYARIAH", code: "1239922", name: "PT. BPD KALIMANTAN BARAT UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd kalimatan barat syariah", "kalimantan barat syariah", "bpd kalbar syariah", "bank kalbar syariah", "kalbar syariah", "bpd kalbar uus", "kalbar uus"] },
+            { shortName: "BANK KALTIMTARA", code: "1240018", name: "PT. BPD KALIMANTAN TIMUR DAN KALIMANTAN UTARA", shariaMode: "none", aliases: ["bank kaltimtara", "bpd kaltimtara", "kaltimtara", "bpd kaltim", "bank kaltim", "kaltim", "bpd kaltim dan kaltara", "kalimantan timur", "kalimantan utara", "kaltara"] },
+            { shortName: "BANK KALTIMTARA SYARIAH", code: "1249925", name: "PT. BPD KALIMANTAN TIMUR DAN KALIMANTAN UTARA UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bank kaltimtara syariah", "bpd kaltimtara syariah", "kaltimtara syariah", "bpd kaltimtara uus", "kaltimtara uus", "bpd kaltim syariah", "kaltim syariah", "bpd kaltim uus", "kalimantan timur syariah"] },
+            { shortName: "BPD KALIMATAN TENGAH", code: "1250011", name: "PT. BPD KALIMANTAN TENGAH", shariaMode: "none", aliases: ["bpd kalimatan tengah", "bank kalimantan tengah", "kalimantan tengah", "bpd kalteng", "bank kalteng", "kalteng"] },
+            { shortName: "BPD SULSELBAR", code: "1260027", name: "PT. BPD SULAWESI SELATAN DAN SULAWESI BARAT", shariaMode: "none", aliases: ["bpd sulselbar", "bank sulselbar", "sulselbar", "bank sulsel", "bpd sulsel", "sulsel", "sulawesi selatan", "sulawesi barat"] },
+            { shortName: "BPD SULSELBAR SYARIAH", code: "1269947", name: "PT. BPD SULAWESI SELATAN DAN SULAWESI BARAT UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["bpd sulselbar syariah", "bank sulselbar syariah", "sulselbar syariah", "bank sulselbar uus", "bpd sulselbar uus", "sulselbar uus", "bpd sulsel syariah", "sulsel syariah", "sulawesi selatan syariah"] },
+            { shortName: "BPD SULAWESI UTARA", code: "1270017", name: "PT. BPD SULAWESI UTARA", shariaMode: "none", aliases: ["bpd sulawesi utara", "bank sulutgo", "bpd sulutgo", "sulutgo", "bsg", "bpd sulut", "bank sulut", "sulut", "sulawesi utara", "gorontalo"] },
+            { shortName: "BPD NUSA TENGGARA BARAT", code: "1280010", name: "PT. BPD NUSA TENGGARA BARAT", shariaMode: "both", aliases: ["bpd nusa tenggara barat", "bank ntb", "bank ntb syariah", "bpd ntb", "bpd ntb syariah", "ntb", "ntb syariah", "nusa tenggara barat", "nusa tenggara barat syariah"] },
+            { shortName: "BPD BALI", code: "1290013", name: "PT. BPD BALI", shariaMode: "none", aliases: ["bpd bali", "bank bpd bali", "bank bali", "bali"] },
+            { shortName: "BPD NUSA TENGGARA TIMUR", code: "1300013", name: "PT. BPD NUSA TENGGARA TIMUR", shariaMode: "none", aliases: ["bpd nusa tenggara timur", "bank ntt", "bpd ntt", "ntt", "bank nusa tenggara timur", "nusa tenggara timur"] },
+            { shortName: "BPD MALUKU DAN MALUKU UTARA", code: "1310016", name: "PT. BPD MALUKU DAN MALUKU UTARA", shariaMode: "none", aliases: ["bpd maluku dan maluku utara", "bank maluku", "bank maluku malut", "bpd maluku", "bpd maluku malut", "maluku malut", "maluku", "maluku utara"] },
+            { shortName: "BPD PAPUA", code: "1320019", name: "PT. BPD PAPUA", shariaMode: "none", aliases: ["bpd papua", "bank papua", "papua", "bpd irian jaya"] },
+            { shortName: "BPD BENGKULU", code: "1330012", name: "PT. BPD BENGKULU", shariaMode: "none", aliases: ["bpd bengkulu", "bank bengkulu", "bengkulu"] },
+            { shortName: "BPD SULAWESI TENGAH", code: "1340015", name: "PT. BPD SULAWESI TENGAH", shariaMode: "none", aliases: ["bpd sulawesi tengah", "bank sulteng", "bpd sulteng", "sulteng", "sulawesi tengah"] },
+            { shortName: "BPD SULAWESI TENGGARA", code: "1350018", name: "PT. BPD SULAWESI TENGGARA", shariaMode: "none", aliases: ["bpd sulawesi tenggara", "bank sultra", "bpd sultra", "sultra", "sulawesi tenggara"] },
+            { shortName: "BPD BANTEN", code: "1370017", name: "PT. BANK PEMBANGUNAN DAERAH BANTEN, TBK", shariaMode: "none", aliases: ["bpd banten", "bank banten", "banten"] },
+            { shortName: "BANK NUSANTARA PARAHAYANG", code: "1450015", name: "PT. BANK NUSANTARA PARAHYANGAN", shariaMode: "none", aliases: ["bank nusantara parahayang", "nusantara parahayang", "nusantara parahyangan", "bank nusantara parahyangan"] },
+            { shortName: "BANK OF INDIA INDONESIA", code: "1460047", name: "PT. BANK OF INDIA INDONESIA, TBK", shariaMode: "none", aliases: ["bank of india indonesia", "bank of india", "bank of india ind", "boi", "swadesi"] },
+            { shortName: "MUAMALAT", code: "1470011", name: "PT. BANK MUAMALAT INDONESIA, TBK", shariaMode: "both", aliases: ["muamalat", "bank muamalat", "muamalat indonesia", "bmi"] },
+            { shortName: "BANK MESTIKA", code: "1510049", name: "PT. BANK MESTIKA DHARMA", shariaMode: "none", aliases: ["bank mestika", "mestika", "mestika dharma"] },
+            { shortName: "BANK SHINHAN", code: "1520013", name: "PT. BANK SHINHAN INDONESIA", shariaMode: "none", aliases: ["bank shinhan", "shinhan", "shinhan indonesia", "metro express"] },
+            { shortName: "SINARMAS", code: "1530016", name: "PT. BANK SINARMAS, TBK", shariaMode: "none", aliases: ["sinarmas", "bank sinarmas", "bsim"] },
+            { shortName: "BANK NANO SYARIAH", code: "2530015", name: "PT. BANK NANO SYARIAH", shariaMode: "both", aliases: ["bank nano syariah", "nano syariah", "nano bank", "nanobank", "bank nano", "nano", "sinarmas syariah", "bank sinarmas syariah", "sinarmas uus"] },
+            { shortName: "MASPION", code: "1570021", name: "PT. BANK MASPION INDONESIA", shariaMode: "none", aliases: ["maspion", "bank maspion", "maspion indonesia"] },
+            { shortName: "GANESHA", code: "1610017", name: "PT. BANK GANESHA", shariaMode: "none", aliases: ["ganesha", "bank ganesha"] },
+            { shortName: "ICBC", code: "1640061", name: "PT. BANK ICBC INDONESIA", shariaMode: "none", aliases: ["icbc", "bank icbc", "icbc indonesia"] },
+            { shortName: "QNB", code: "1670015", name: "PT. BANK QNB INDONESIA, TBK", shariaMode: "none", aliases: ["qnb", "bank qnb", "qnb indonesia", "kesawan"] },
+            { shortName: "BTN", code: "2000150", name: "PT. BANK TABUNGAN NEGARA (PERSERO), TBK", shariaMode: "none", aliases: ["btn", "bank btn", "tabungan negara", "batara"] },
+            { shortName: "BTN SYARIAH", code: "2009928", name: "PT. BANK TABUNGAN NEGARA (PERSERO) UNIT USAHA SYARIAH", shariaMode: "only", aliases: ["btn syariah", "bank btn syariah", "btn uus", "bank btn uus", "bsn", "bank syariah nasional"] },
+            { shortName: "WOORI", code: "2120027", name: "PT. BANK WOORI SAUDARA INDONESIA 1906, TBK", shariaMode: "none", aliases: ["woori", "woori saudara", "bank woori", "bank woori saudara", "bws", "bank saudara"] },
+            { shortName: "BTPN SYARIAH", code: "5470046", name: "PT. BANK TABUNGAN PENSIUNAN NASIONAL SYARIAH", shariaMode: "only", aliases: ["btpn syariah", "bank btpn syariah", "btpns", "smbc syariah", "tabungan pensiunan nasional syariah"] },
+            { shortName: "VICTORIA SYARIAH", code: "4050072", name: "PT. BANK VICTORIA SYARIAH", shariaMode: "only", aliases: ["victoria syariah", "bank victoria syariah", "victoriasyariah"] },
+            { shortName: "BJB", code: "1100019", name: "PT. BANK JABAR BANTEN, TBK", shariaMode: "none", aliases: ["bjb", "bank bjb", "bpd bjb", "bpd jabar", "bank jabar", "jabar banten", "bpd jawa barat", "jawa barat"] },
+            { shortName: "BJB SYARIAH", code: "4250018", name: "PT. BANK JABAR BANTEN SYARIAH", shariaMode: "only", aliases: ["bjb syariah", "bank bjb syariah", "bjbs", "jabar syariah", "bank jabar syariah", "jabar banten syariah", "jawa barat syariah"] },
+            { shortName: "MEGA", code: "4260121", name: "PT. BANK MEGA, TBK", shariaMode: "none", aliases: ["mega", "bank mega"] },
+            { shortName: "BUKOPIN", code: "4410010", name: "PT. BANK BUKOPIN, TBK", shariaMode: "none", aliases: ["bukopin", "bank bukopin", "kb", "kb bank", "bank kb", "kb bukopin", "kb indonesia"] },
+            { shortName: "BSI", code: "4510017", name: "PT. BANK SYARIAH MANDIRI", shariaMode: "only", aliases: ["bsi", "bank bsi", "syariah indonesia", "bank syariah indonesia", "mandiri syariah", "bank syariah mandiri", "bsm", "bni syariah", "bnisyariah", "bri syariah", "brisyariah"] },
+            { shortName: "KROM", code: "4590011", name: "PT. KROM BANK INDONESIA", shariaMode: "none", aliases: ["krom", "krom bank", "bank krom", "krom bank indonesia", "bisnis internasional"] },
+            { shortName: "BANK OKE", code: "4660019", name: "PT. BANK OKE INDONESIA", shariaMode: "none", aliases: ["bank oke", "oke", "ok bank", "okbank", "oke indonesia", "andara", "liman"] },
+            { shortName: "BANK SAQU", code: "4720014", name: "PT. BANK JASA JAKARTA", shariaMode: "none", aliases: ["bank saqu", "saqu", "saqu indonesia", "jasa jakarta", "bank jasa jakarta", "bjj"] },
+            { shortName: "KEB HANA", code: "4840017", name: "PT. BANK KEB HANA INDONESIA", shariaMode: "none", aliases: ["keb hana", "hana", "hana bank", "bank hana", "bank keb hana", "line bank", "linebank", "keb"] },
+            { shortName: "BANK MNC", code: "4850010", name: "PT. BANK MNC INTERNASIONAL, TBK", shariaMode: "none", aliases: ["bank mnc", "mnc", "mnc bank", "mnc internasional", "motionbank", "motion bank"] },
+            { shortName: "BANK NEO", code: "4900012", name: "PT. BANK NEO COMMERCE", shariaMode: "none", aliases: ["bank neo", "neo", "neo commerce", "bank neo commerce", "bnc", "neobank", "yudha bhakti"] },
+            { shortName: "BANK RAYA", code: "4940014", name: "PT. BANK RAYA INDONESIA", shariaMode: "none", aliases: ["bank raya", "raya", "raya indonesia", "bank raya indonesia", "bri agro", "agroniaga"] },
+            { shortName: "BANK SBI", code: "4980016", name: "PT. BANK SBI INDONESIA", shariaMode: "none", aliases: ["bank sbi", "sbi", "sbi indonesia", "indo monex"] },
+            { shortName: "BCA DIGITAL", code: "5010011", name: "PT. BANK DIGITAL BCA", shariaMode: "none", aliases: ["bca digital", "bank digital bca", "digital bca", "blu", "blu bca", "blu by bca", "bank blu"] },
+            { shortName: "NATIONALNOBU", code: "5030017", name: "PT. BANK NATIONALNOBU", shariaMode: "none", aliases: ["nationalnobu", "nobu", "nobu bank", "bank nobu", "bank nationalnobu", "national nobu"] },
+            { shortName: "MEGA SYARIAH", code: "5060016", name: "PT. BANK MEGA SYARIAH", shariaMode: "only", aliases: ["mega syariah", "bank mega syariah", "syariah mega", "bms"] },
+            { shortName: "BANK INA", code: "5130014", name: "PT. BANK INA PERDANA", shariaMode: "none", aliases: ["bank ina", "ina", "ina perdana", "bank ina perdana"] },
+            { shortName: "PANIN DUBAI SYARIAH", code: "5170016", name: "PT. BANK PANIN DUBAI SYARIAH", shariaMode: "only", aliases: ["panin dubai syariah", "panin syariah", "bank panin syariah", "panin dubai", "bank panin dubai syariah", "pdsb"] },
+            { shortName: "PRIMA MASTER", code: "5200012", name: "PT. BANK PRIMA MASTER", shariaMode: "none", aliases: ["prima master", "primamaster", "bank prima master", "prima master bank"] },
+            { shortName: "BUKOPIN SYARIAH", code: "5210031", name: "PT. BANK SYARIAH BUKOPIN", shariaMode: "only", aliases: ["bukopin syariah", "kb bukopin syariah", "bank kb bukopin syariah", "bank bukopin syariah", "syariah bukopin", "kb syariah", "kbbs"] },
+            { shortName: "SAHABAT SAMPOERNA", code: "5230011", name: "PT. BANK SAHABAT SAMPOERNA", shariaMode: "none", aliases: ["sahabat sampoerna", "sampoerna", "bank sampoerna", "bank sahabat sampoerna", "bss"] },
+            { shortName: "BANK DINAR", code: "5260010", name: "PT. BANK DINAR INDONESIA", shariaMode: "none", aliases: ["bank dinar", "dinar", "dinar indonesia", "bank dinar indonesia"] },
+            { shortName: "BANK AMAR", code: "5310012", name: "PT. BANK AMAR INDONESIA", shariaMode: "none", aliases: ["bank amar", "amar", "amar bank", "amar indonesia", "tunaiku"] },
+            { shortName: "SEABANK", code: "5350014", name: "PT BANK SEABANK INDONESIA", shariaMode: "none", aliases: ["seabank", "sea bank", "bank seabank", "kesejahteraan ekonomi", "bke"] },
+            { shortName: "BCA SYARIAH", code: "5360017", name: "PT. BANK BCA SYARIAH", shariaMode: "only", aliases: ["bca syariah", "bank bca syariah", "bcas", "bsya"] },
+            { shortName: "BANK JAGO", code: "5420012", name: "PT. BANK JAGO", shariaMode: "none", aliases: ["bank jago", "jago", "artos", "bank artos"] },
+            { shortName: "BANK MULTI ARTA SENTOSA", code: "5480010", name: "PT. BANK MULTI ARTA SENTOSA", shariaMode: "none", aliases: ["bank multi arta sentosa", "bank mas", "mas", "multiarta", "multiarta sentosa", "multi arta sentosa"] },
+            { shortName: "HIBANK INDONESIA", code: "5530012", name: "PT. BANK HIBANK INDONESIA", shariaMode: "none", aliases: ["hibank indonesia", "hibank", "hi bank", "bank hibank", "mayora", "bank mayora"] },
+            { shortName: "INDEX SELINDO", code: "5550018", name: "PT. BANK INDEX SELINDO", shariaMode: "none", aliases: ["index selindo", "bank index", "index", "bank index selindo"] },
+            { shortName: "CENTRATAMA NASIONAL BANK", code: "5590036", name: "PT. CENTRATAMA NASIONAL BANK", shariaMode: "none", aliases: ["centratama nasional bank", "centratama", "cnb", "bank centratama", "centratama nasional"] },
+            { shortName: "SUPER BANK", code: "5620029", name: "PT. SUPER BANK INDONESIA", shariaMode: "none", aliases: ["super bank", "superbank", "bank super", "super bank indonesia", "fama", "bank fama"] },
+            { shortName: "MANDIRI TASPEN", code: "5640012", name: "PT. BANK MANDIRI TASPEN", shariaMode: "none", aliases: ["mandiri taspen", "bank mandiri taspen", "mantap", "bank mantap", "taspen"] },
+            { shortName: "VICTORIA", code: "5660018", name: "PT. BANK VICTORIA INTERNASIONAL", shariaMode: "none", aliases: ["victoria", "bank victoria", "victoria international", "victoria internasional"] },
+            { shortName: "ALLO BANK", code: "5670011", name: "PT. ALLO BANK INDONESIA", shariaMode: "none", aliases: ["allo bank", "allo", "allobank", "allo bank indonesia", "harda", "bank harda"] },
+            { shortName: "BANK IBK", code: "9450305", name: "PT. BANK IBK INDONESIA TBK", shariaMode: "none", aliases: ["bank ibk", "ibk", "ibk indonesia", "agris", "bank agris"] },
+            { shortName: "CTBC", code: "9490307", name: "PT. BANK CTBC INDONESIA", shariaMode: "none", aliases: ["ctbc", "bank ctbc", "ctbc indonesia", "chinatrust"] },
+            { shortName: "COMMONWEALTH", code: "9500307", name: "PT. BANK COMMONWEALTH", shariaMode: "none", aliases: ["commonwealth", "bank commonwealth", "commbank"] },
+            { shortName: "BANK ALADIN SYARIAH", code: "9470301", name: "PT BANK ALADIN SYARIAH TBK", shariaMode: "both", aliases: ["bank aladin syariah", "aladin", "bank aladin", "aladin syariah", "netbank"] }
+        ];
+
+        // Kunci localStorage dipertahankan agar kamus singkatan kustom sebelumnya tetap aman
+        const CUSTOM_STORAGE_KEY = "rubah_kode_bank_custom_v3";
+
+        // State Aplikasi
+        let customAliases = [];          // [{ id, alias, code, name }]
+        let processedRows = [];          // Hasil pencocokan per baris
+        let activeRowFilter = "all";     // "all" | "unknown"
+        let activeDirCategory = "all";   // Filter kategori di Tab Master Bank
+        let activePickerRowIdx = null;   // Indeks baris yang sedang dikoreksi lewat modal
+        let filteredPickerBanks = [];    // Daftar kandidat di modal koreksi
+        let inputDebounceTimer = null;
+        let isSyncingScroll = false;     // Pengunci anti-pantulan scroll antar panel
+
+        /**
+         * =========================================================================
+         * 2. PRE-COMPUTED SEARCH INDEX (OPTIMASI KECEPATAN TINGGI 133 BANK)
+         * =========================================================================
+         */
+        function normalizeText(str) {
+            if (!str) return "";
+            return str
+                .toLowerCase()
+                .replace(/^'+/, "")
+                .replace(/bank\s+pembangunan\s+daerah/g, "bpd")
+                .replace(/pembangunan\s+daerah/g, "bpd")
+                .replace(/unit\s+usaha\s+syariah/g, "uus")
+                .replace(/unit\s+usaha\s+sy\b/g, "uus")
+                .replace(/\bsumatra\b/g, "sumatera")
+                .replace(/[^a-z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function stripCommonPrefixSuffix(normStr) {
+            if (!normStr) return "";
+            const noise = new Set([
+                "pt", "tbk", "persero", "perseroda", "cabang", "cab",
+                "kcu", "kcp", "kc", "kpo", "kk", "pusat"
+            ]);
+            const words = normStr.split(" ").filter(Boolean);
+            const filtered = words.filter(w => !noise.has(w));
+            return (filtered.length > 0 ? filtered : words).join(" ");
+        }
+
+        // Bangun kandidat pencarian diurutkan dari frasa terpanjang ke terpendek
+        const MASTER_CANDIDATES = (() => {
+            const list = [];
+            for (const bank of BANK_DATA) {
+                const rawCandidates = new Set([
+                    ...bank.aliases,
+                    bank.shortName,
+                    bank.name
+                ]);
+                for (const al of rawCandidates) {
+                    const alNorm = normalizeText(al);
+                    if (!alNorm) continue;
+                    const candNoBank = alNorm.replace(/\bbank\b/g, " ").replace(/\s+/g, " ").trim();
+                    list.push({
+                        bank,
+                        alNorm,
+                        candNoBank,
+                        len: alNorm.length,
+                        isSingleWord: !alNorm.includes(" ")
+                    });
+                }
+            }
+            list.sort((a, b) => b.len - a.len);
+            return list;
+        })();
+
+        const SORTED_MASTER_BANKS = [...BANK_DATA].sort((a, b) => a.shortName.localeCompare(b.shortName));
+
+        /**
+         * =========================================================================
+         * 3. INISIALISASI & PENYIMPANAN LOKAL (LOCAL STORAGE)
+         * =========================================================================
+         */
+        window.addEventListener("DOMContentLoaded", () => {
+            loadCustomFromStorage();
+            updateBankCounters();
+            renderBankDirectory();
+            renderCustomAliases();
+            renderCheckTable();
+
+            window.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && activePickerRowIdx !== null) {
+                    closeBankPicker();
+                }
+            });
+        });
+
+        function loadCustomFromStorage() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) customAliases = parsed;
+                }
+            } catch (e) {
+                customAliases = [];
+            }
+        }
+
+        function saveCustomToStorage() {
+            try {
+                localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customAliases));
+            } catch (e) {}
+        }
+
+        function dismissGuide() {
+            document.getElementById("guideBanner").classList.add("u-hidden");
+        }
+
+        /**
+         * =========================================================================
+         * 4. SCROLL CEPAT INSTAN (0ms JUMP) & SINKRONISASI DUA PANEL
+         * =========================================================================
+         * Sekali klik langsung melompat seketika ke baris pertama (top = 0) atau
+         * baris paling dasar (scrollHeight) tanpa tertahan animasi.
+         */
+        function quickScroll(elementId, direction) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+
+            const isTop = direction === "top";
+
+            if (elementId === "bankInput" || elementId === "codeOutput") {
+                const leftBox = document.getElementById("bankInput");
+                const leftGut = document.getElementById("leftGutter");
+                const rightBox = document.getElementById("codeOutput");
+                const rightGut = document.getElementById("rightGutter");
+
+                isSyncingScroll = true;
+
+                const targetPos = isTop
+                    ? 0
+                    : Math.max(leftBox.scrollHeight, rightBox.scrollHeight);
+
+                leftBox.scrollTop = targetPos;
+                rightBox.scrollTop = targetPos;
+                leftGut.scrollTop = leftBox.scrollTop;
+                rightGut.scrollTop = rightBox.scrollTop;
+
+                requestAnimationFrame(() => {
+                    isSyncingScroll = false;
+                });
+                return;
+            }
+
+            el.scrollTop = isTop ? 0 : el.scrollHeight;
+        }
+
+        function syncScroll(side) {
+            if (isSyncingScroll) return;
+            isSyncingScroll = true;
+
+            const leftBox = document.getElementById("bankInput");
+            const leftGut = document.getElementById("leftGutter");
+            const rightBox = document.getElementById("codeOutput");
+            const rightGut = document.getElementById("rightGutter");
+
+            if (side === "left") {
+                const top = leftBox.scrollTop;
+                leftGut.scrollTop = top;
+                rightBox.scrollTop = top;
+                rightGut.scrollTop = top;
+            } else {
+                const top = rightBox.scrollTop;
+                rightGut.scrollTop = top;
+                leftBox.scrollTop = top;
+                leftGut.scrollTop = top;
+            }
+
+            requestAnimationFrame(() => {
+                isSyncingScroll = false;
+            });
+        }
+
+        function renderLineNumbers(gutterId, totalLines) {
+            const count = Math.max(1, totalLines);
+            const nums = new Array(count);
+            for (let i = 0; i < count; i++) nums[i] = i + 1;
+            document.getElementById(gutterId).innerHTML = nums.join("<br>");
+        }
+
+        /**
+         * =========================================================================
+         * 5. ALGORITMA PENCOCOKAN CERDAS (SYARIAH-SAFE & TYPO-TOLERANT)
+         * =========================================================================
+         */
+        function containsPhrase(haystack, phrase) {
+            if (!haystack || !phrase) return false;
+            const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return new RegExp(`(^|\\s)${escaped}(?=\\s|$)`).test(haystack);
+        }
+
+        function isShariaInput(normStr) {
+            return /\b(syariah|victoriasyariah|bnisyariah|brisyariah|syar|sya|syr|uus)\b/.test(normStr);
+        }
+
+        function levenshtein(a, b) {
+            const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+            for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+            for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[a.length][b.length];
+        }
+
+        function findMatchingBank(rawLine) {
+            const trimmed = rawLine.trim();
+            if (!trimmed) return { status: "empty", raw: rawLine, bank: null };
+
+            const norm = normalizeText(trimmed);
+            const stripped = stripCommonPrefixSuffix(norm);
+
+            // 1. Cek Kamus Singkatan Kustom Pengguna lebih dulu
+            for (const c of customAliases) {
+                const cNorm = normalizeText(c.alias);
+                const cStrip = stripCommonPrefixSuffix(cNorm);
+                if (norm === cNorm || (stripped && stripped === cStrip) || (cNorm.length >= 3 && containsPhrase(norm, cNorm))) {
+                    return {
+                        status: "matched",
+                        raw: rawLine,
+                        bank: { shortName: c.alias.toUpperCase(), code: c.code, name: c.name + " (Kustom)" }
+                    };
+                }
+            }
+
+            // 2. Cek jika input memang sudah berupa angka 7 digit
+            const digitsOnly = trimmed.replace(/^'+/, "").trim();
+            if (/^[0-9]{7}$/.test(digitsOnly)) {
+                const byCode = BANK_DATA.find(b => b.code === digitsOnly);
+                if (byCode) return { status: "matched", raw: rawLine, bank: byCode };
+                return { status: "matched", raw: rawLine, bank: { shortName: "KODE 7 DIGIT", code: digitsOnly, name: "Kode Kliring 7 Digit" } };
+            }
+
+            // 3. Pemisahan akurat Bank Syariah/UUS vs Konvensional
+            const shariaQuery = isShariaInput(norm);
+            const withoutBankWord = stripped.replace(/\bbank\b/g, " ").replace(/\s+/g, " ").trim();
+
+            // Pass A: Pencocokan Eksak
+            for (const cand of MASTER_CANDIDATES) {
+                if (shariaQuery && cand.bank.shariaMode === "none") continue;
+
+                if (!shariaQuery && cand.bank.shariaMode === "only") {
+                    if (stripped === cand.alNorm || withoutBankWord === cand.alNorm) {
+                        return { status: "matched", raw: rawLine, bank: cand.bank };
+                    }
+                    continue;
+                }
+
+                if (norm === cand.alNorm || stripped === cand.alNorm || (withoutBankWord && withoutBankWord === cand.candNoBank)) {
+                    return { status: "matched", raw: rawLine, bank: cand.bank };
+                }
+            }
+
+            // Pass B: Pencocokan Frasa Utuh Spesifik
+            for (const cand of MASTER_CANDIDATES) {
+                if (shariaQuery && cand.bank.shariaMode === "none") continue;
+
+                if (!shariaQuery && cand.bank.shariaMode === "only") {
+                    if (cand.len >= 3 && cand.isSingleWord && containsPhrase(stripped, cand.alNorm)) {
+                        return { status: "matched", raw: rawLine, bank: cand.bank };
+                    }
+                    continue;
+                }
+
+                if (cand.len >= 2 && (containsPhrase(norm, cand.alNorm) || containsPhrase(stripped, cand.alNorm))) {
+                    return { status: "matched", raw: rawLine, bank: cand.bank };
+                }
+            }
+
+            // Pass C: Toleransi salah ketik ringan 1 huruf (untuk nama >= 5 karakter)
+            if (withoutBankWord.length >= 5) {
+                for (const cand of MASTER_CANDIDATES) {
+                    if (shariaQuery && cand.bank.shariaMode === "none") continue;
+                    if (!shariaQuery && cand.bank.shariaMode === "only") continue;
+
+                    const target = cand.candNoBank;
+                    if (target.length >= 5 && Math.abs(target.length - withoutBankWord.length) <= 1) {
+                        if (levenshtein(withoutBankWord, target) <= 1) {
+                            return { status: "matched", raw: rawLine, bank: cand.bank };
+                        }
+                    }
+                }
+            }
+
+            return { status: "unknown", raw: rawLine, bank: null };
+        }
+
+        /**
+         * =========================================================================
+         * 6. PROSES KONVERSI & UPDATE STATISTIK UI
+         * =========================================================================
+         */
+        function handleInputDebounced() {
+            clearTimeout(inputDebounceTimer);
+            const rawLength = document.getElementById("bankInput").value.length;
+            const delay = rawLength > 3000 ? 90 : 15;
+            inputDebounceTimer = setTimeout(() => convertBanks(false), delay);
+        }
+
+        function convertBanks(showNotification = false) {
+            const rawText = document.getElementById("bankInput").value;
+
+            if (rawText === "") {
+                processedRows = [];
+                document.getElementById("codeOutput").value = "";
+                renderLineNumbers("leftGutter", 1);
+                renderLineNumbers("rightGutter", 1);
+                updateStatsUI(0, 0, 0);
+                renderCheckTable();
+                if (showNotification) showToast("Tempel daftar nama bank terlebih dahulu di panel kiri.", "warning");
+                return;
+            }
+
+            const lines = rawText.replace(/\r\n/g, "\n").split("\n");
+            let okCount = 0;
+            let errCount = 0;
+
+            processedRows = lines.map((line, index) => {
+                const res = findMatchingBank(line);
+                if (res.status === "matched") okCount++;
+                else if (res.status === "unknown") errCount++;
+                return { rowNum: index + 1, ...res };
+            });
+
+            // Hasil murni 7 digit tanpa tanda kutip
+            const outputLines = processedRows.map(item => {
+                if (item.status === "empty") return "";
+                if (item.status === "unknown") return "CEK_BANK";
+                return item.bank.code;
+            });
+
+            document.getElementById("codeOutput").value = outputLines.join("\n");
+            renderLineNumbers("leftGutter", lines.length);
+            renderLineNumbers("rightGutter", outputLines.length);
+
+            updateStatsUI(lines.length, okCount, errCount);
+            renderCheckTable();
+
+            if (showNotification) {
+                if (errCount > 0) {
+                    showToast(`Selesai! ${okCount} baris berhasil, ${errCount} baris perlu dicek di tabel bawah.`, "warning");
+                } else {
+                    showToast(`Berhasil merubah ${okCount} baris ke kode bank 7 digit!`, "success");
+                }
+            }
+        }
+
+        function updateStatsUI(total, matched, unknown) {
+            document.getElementById("statTotalLines").textContent = total;
+            document.getElementById("statMatchedLines").textContent = matched;
+
+            const unknownValEl = document.getElementById("statUnknownLines");
+            const unknownCardEl = document.getElementById("statUnknownCard");
+            const unknownIconEl = document.getElementById("statUnknownIcon");
+
+            unknownValEl.textContent = unknown;
+            document.getElementById("unknownFilterCount").textContent = `(${unknown})`;
+
+            if (unknown > 0) {
+                unknownCardEl.classList.add("metric-card--alert");
+                unknownValEl.classList.add("metric-card__value--warn");
+                unknownIconEl.classList.add("metric-card__icon--warn");
+            } else {
+                unknownCardEl.classList.remove("metric-card--alert");
+                unknownValEl.classList.remove("metric-card__value--warn");
+                unknownIconEl.classList.remove("metric-card__icon--warn");
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 7. CLIPBOARD ENGINE (TEMPEL, SALIN, & UNDUH .TXT)
+         * =========================================================================
+         */
+        async function pasteFromClipboard() {
+            const inputEl = document.getElementById("bankInput");
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        inputEl.value = text;
+                        convertBanks(true);
+                        return;
+                    }
+                }
+                inputEl.focus();
+                showToast("Tekan Ctrl+V pada kotak input untuk menempel data Excel.", "info");
+            } catch (err) {
+                inputEl.focus();
+                showToast("Izin clipboard dibatasi browser lokal. Silakan tekan Ctrl+V langsung di kotak kiri.", "info");
+            }
+        }
+
+        function copyOutputCodes() {
+            const outputText = document.getElementById("codeOutput").value;
+            if (!outputText || processedRows.length === 0) {
+                showToast("Belum ada kode bank untuk disalin.", "warning");
+                return;
+            }
+            copyPlainString(outputText);
+            showToast(`Berhasil menyalin ${processedRows.length} baris kode 7 digit (tanpa kutip)!`, "success");
+        }
+
+        function copySingleCode(codeStr) {
+            copyPlainString(codeStr);
+            showToast(`Kode bank ${codeStr} disalin ke clipboard!`, "success");
+        }
+
+        function copyPlainString(str) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(str).catch(() => fallbackCopyText(str));
+            } else {
+                fallbackCopyText(str);
+            }
+        }
+
+        function fallbackCopyText(str) {
+            const temp = document.createElement("textarea");
+            temp.value = str;
+            temp.style.position = "fixed";
+            temp.style.left = "-9999px";
+            document.body.appendChild(temp);
+            temp.select();
+            temp.setSelectionRange(0, 999999);
+            try {
+                document.execCommand("copy");
+            } catch (e) {}
+            document.body.removeChild(temp);
+        }
+
+        function downloadOutputTxt() {
+            const outputText = document.getElementById("codeOutput").value;
+            if (!outputText || processedRows.length === 0) {
+                showToast("Belum ada hasil konversi untuk diunduh.", "warning");
+                return;
+            }
+            const blob = new Blob([outputText], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `kode-bank-7digit-kcpik-${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("File .TXT berhasil diunduh!", "success");
+        }
+
+        function fillSampleData() {
+            const sample = [
+                "ARTHA GRAHA",
+                "ARTHA GRAHA",
+                "BCA",
+                "BRI",
+                "MANDIRI",
+                "SMBC",
+                "BPD SUMSEL BABEL",
+                "BPD SUMSEL BABEL SYARIAH",
+                "BPD KALIMANTAN TENGAH",
+                "BANK NANO SYARIAH",
+                "BTPN SYARIAH",
+                "BANK DINAR",
+                "CENTRATAMA NASIONAL BANK",
+                "BSI",
+                "BCA DIGITAL"
+            ];
+            document.getElementById("bankInput").value = sample.join("\n");
+            convertBanks(false);
+            showToast("Contoh data simulasi berhasil dimuat!", "info");
+        }
+
+        function clearAllInput() {
+            document.getElementById("bankInput").value = "";
+            if (activeRowFilter !== "all") setRowFilter("all");
+            convertBanks(false);
+            document.getElementById("bankInput").focus();
+        }
+
+        function jumpToUnknown() {
+            const unknownCount = processedRows.filter(r => r.status === "unknown").length;
+            if (unknownCount === 0 && processedRows.length === 0) {
+                showToast("Tempel daftar nama bank terlebih dahulu.", "info");
+                return;
+            }
+            setRowFilter(unknownCount > 0 ? "unknown" : "all");
+            document.getElementById("checkTableSection").scrollIntoView({ behavior: "smooth" });
+        }
+
+        /**
+         * =========================================================================
+         * 8. TABEL AUDIT & MODAL PENCARIAN KOREKSI 1-KLIK
+         * =========================================================================
+         */
+        function setRowFilter(mode) {
+            activeRowFilter = mode;
+            const btnAll = document.getElementById("filterAllBtn");
+            const btnErr = document.getElementById("filterErrBtn");
+
+            if (mode === "all") {
+                btnAll.className = "segmented__btn segmented__btn--active";
+                btnErr.className = "segmented__btn";
+            } else {
+                btnAll.className = "segmented__btn";
+                btnErr.className = "segmented__btn segmented__btn--warn-active";
+            }
+            renderCheckTable();
+        }
+
+        function renderCheckTable() {
+            const tbody = document.getElementById("checkTableBody");
+            const scrollBtns = document.getElementById("tableScrollBtns");
+
+            if (processedRows.length === 0) {
+                scrollBtns.classList.add("u-hidden");
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-state__title">Belum Ada Data untuk Diperiksa</div>
+                                <div class="empty-state__sub">Tempel barisan nama bank di kotak sebelah kiri atas untuk melihat rincian pencocokan.</div>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            const list = processedRows.filter(r => activeRowFilter === "unknown" ? r.status === "unknown" : true);
+
+            if (list.length > 7) {
+                scrollBtns.classList.remove("u-hidden");
+            } else {
+                scrollBtns.classList.add("u-hidden");
+            }
+
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-state__title" style="color: var(--red-primary);">Semua Baris Berhasil Dikenali!</div>
+                                <div class="empty-state__sub">Tidak ada singkatan asing yang memerlukan koreksi manual.</div>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            const shown = list.slice(0, 5000);
+
+            tbody.innerHTML = shown.map(item => {
+                const rowIdx = item.rowNum - 1;
+
+                if (item.status === "empty") {
+                    return `
+                        <tr class="data-table__row--empty">
+                            <td class="u-mono" style="text-align: center; font-size: 0.76rem;">${item.rowNum}</td>
+                            <td style="font-style: italic; font-size: 0.78rem;">(Baris kosong — dijaga sejajar)</td>
+                            <td>-</td>
+                            <td class="u-mono">-</td>
+                            <td style="text-align: right;">-</td>
+                        </tr>`;
+                }
+
+                if (item.status === "unknown") {
+                    return `
+                        <tr class="data-table__row--unknown">
+                            <td class="u-mono" style="text-align: center; font-weight: 700; color: var(--warn-main); font-size: 0.78rem;">${item.rowNum}</td>
+                            <td style="font-weight: 700; color: var(--warn-main);">${escapeHtml(item.raw)}</td>
+                            <td><span class="status-pill status-pill--warn">Belum Dikenali</span></td>
+                            <td class="u-mono" style="font-weight: 700; color: var(--warn-main);">CEK_BANK</td>
+                            <td style="text-align: right;">
+                                <button type="button" onclick="openBankPicker(${rowIdx})" class="btn btn--xs btn--primary">
+                                    Pilih Bank...
+                                </button>
+                            </td>
+                        </tr>`;
+                }
+
+                return `
+                    <tr>
+                        <td class="u-mono" style="text-align: center; color: var(--text-muted); font-size: 0.76rem;">${item.rowNum}</td>
+                        <td style="font-weight: 600;">${escapeHtml(item.raw)}</td>
+                        <td style="color: var(--text-secondary);">${escapeHtml(item.bank.name)}</td>
+                        <td>
+                            <button type="button" onclick="copySingleCode('${item.bank.code}')" title="Klik untuk salin kode" class="code-chip u-mono">
+                                <span>${item.bank.code}</span>
+                            </button>
+                        </td>
+                        <td style="text-align: right;">
+                            <button type="button" onclick="openBankPicker(${rowIdx})" class="btn btn--xs btn--ghost">
+                                Ubah
+                            </button>
+                        </td>
+                    </tr>`;
+            }).join("");
+        }
+
+        function openBankPicker(rowIndex) {
+            const row = processedRows[rowIndex];
+            if (!row || !row.raw.trim()) return;
+
+            activePickerRowIdx = rowIndex;
+            document.getElementById("pickerTargetRaw").textContent = row.raw.trim();
+
+            const searchInput = document.getElementById("pickerSearchInput");
+            searchInput.value = "";
+            document.getElementById("bankPickerModal").classList.remove("u-hidden");
+
+            renderPickerOptions();
+            requestAnimationFrame(() => searchInput.focus());
+        }
+
+        function closeBankPicker() {
+            activePickerRowIdx = null;
+            document.getElementById("bankPickerModal").classList.add("u-hidden");
+        }
+
+        function handleModalBackdropClick(e) {
+            if (e.target.id === "bankPickerModal") closeBankPicker();
+        }
+
+        function renderPickerOptions() {
+            const q = document.getElementById("pickerSearchInput").value.trim().toLowerCase();
+            const container = document.getElementById("pickerListContainer");
+
+            filteredPickerBanks = SORTED_MASTER_BANKS.filter(b => {
+                if (!q) return true;
+                return (
+                    b.shortName.toLowerCase().includes(q) ||
+                    b.name.toLowerCase().includes(q) ||
+                    b.code.includes(q) ||
+                    b.aliases.some(al => al.toLowerCase().includes(q))
+                );
+            });
+
+            if (filteredPickerBanks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 28px 16px;">
+                        <div class="empty-state__title">Bank tidak ditemukan</div>
+                        <div class="empty-state__sub">Coba kata kunci lain atau tambahkan kode baru di menu Master Bank.</div>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filteredPickerBanks.map((b, idx) => `
+                <button type="button" onclick="selectPickerBank(${idx})" class="picker-option">
+                    <div>
+                        <span class="picker-option__name">${escapeHtml(b.shortName)}</span>
+                        <span class="picker-option__sub">${escapeHtml(b.name)}</span>
+                    </div>
+                    <span class="picker-option__code u-mono">${b.code}</span>
+                </button>
+            `).join("");
+        }
+
+        function handlePickerKeydown(e) {
+            if (e.key === "Enter" && filteredPickerBanks.length > 0) {
+                e.preventDefault();
+                selectPickerBank(0);
+            }
+        }
+
+        function selectPickerBank(filteredIndex) {
+            const chosen = filteredPickerBanks[filteredIndex];
+            const targetRow = processedRows[activePickerRowIdx];
+            if (!chosen || !targetRow) return;
+
+            const rawAlias = targetRow.raw.trim();
+            upsertCustomAlias(rawAlias, chosen.code, chosen.name);
+
+            closeBankPicker();
+            convertBanks(false);
+            renderCustomAliases();
+            renderBankDirectory();
+            updateBankCounters();
+            showToast(`"${rawAlias}" disimpan sebagai ${chosen.shortName} (${chosen.code})!`, "success");
+        }
+
+        /**
+         * =========================================================================
+         * 9. NAVIGASI TAB, DIREKTORI 133 BANK & KAMUS KUSTOM
+         * =========================================================================
+         */
+        function openTab(tab) {
+            const vMain = document.getElementById("viewMain");
+            const vList = document.getElementById("viewList");
+            const bMain = document.getElementById("tabMainBtn");
+            const bList = document.getElementById("tabListBtn");
+
+            if (tab === "main") {
+                vMain.classList.remove("u-hidden");
+                vList.classList.add("u-hidden");
+                bMain.classList.add("topbar__tab--active");
+                bList.classList.remove("topbar__tab--active");
+                bMain.setAttribute("aria-selected", "true");
+                bList.setAttribute("aria-selected", "false");
+            } else {
+                vMain.classList.add("u-hidden");
+                vList.classList.remove("u-hidden");
+                bList.classList.add("topbar__tab--active");
+                bMain.classList.remove("topbar__tab--active");
+                bList.setAttribute("aria-selected", "true");
+                bMain.setAttribute("aria-selected", "false");
+                renderBankDirectory();
+                renderCustomAliases();
+            }
+        }
+
+        function upsertCustomAlias(alias, code, name) {
+            const key = alias.trim().toLowerCase();
+            const existingIdx = customAliases.findIndex(c => c.alias.trim().toLowerCase() === key);
+            const item = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+                alias: alias.trim(),
+                code: code.trim(),
+                name: name.trim()
+            };
+            if (existingIdx >= 0) customAliases[existingIdx] = item;
+            else customAliases.unshift(item);
+            saveCustomToStorage();
+        }
+
+        function saveNewCustomBank(e) {
+            e.preventDefault();
+            const alias = document.getElementById("newAliasInput").value;
+            const code = document.getElementById("newCodeInput").value;
+            const name = document.getElementById("newNameInput").value;
+
+            upsertCustomAlias(alias, code, name);
+            e.target.reset();
+            renderCustomAliases();
+            renderBankDirectory();
+            updateBankCounters();
+            convertBanks(false);
+            showToast(`Singkatan "${alias}" (${code}) berhasil disimpan!`, "success");
+        }
+
+        function deleteCustomAlias(id) {
+            customAliases = customAliases.filter(c => c.id !== id);
+            saveCustomToStorage();
+            renderCustomAliases();
+            renderBankDirectory();
+            updateBankCounters();
+            convertBanks(false);
+        }
+
+        function resetCustomAliases() {
+            if (customAliases.length === 0) return;
+            customAliases = [];
+            saveCustomToStorage();
+            renderCustomAliases();
+            renderBankDirectory();
+            updateBankCounters();
+            convertBanks(false);
+            showToast("Seluruh singkatan kustom telah dibersihkan.", "info");
+        }
+
+        function renderCustomAliases() {
+            const container = document.getElementById("customAliasContainer");
+            const countLabel = document.getElementById("customCountLabel");
+            const clearBtn = document.getElementById("clearCustomBtn");
+
+            countLabel.textContent = customAliases.length;
+            if (customAliases.length === 0) {
+                clearBtn.classList.add("u-hidden");
+                container.innerHTML = `<p style="font-size: 0.76rem; color: var(--text-muted); font-style: italic;">Belum ada singkatan tambahan yang disimpan.</p>`;
+                return;
+            }
+
+            clearBtn.classList.remove("u-hidden");
+            container.innerHTML = customAliases.map(c => `
+                <div class="custom-item">
+                    <div style="min-width: 0;">
+                        <div class="custom-item__alias">"${escapeHtml(c.alias)}"</div>
+                        <div class="custom-item__meta u-mono">${escapeHtml(c.code)} &bull; ${escapeHtml(c.name)}</div>
+                    </div>
+                    <button type="button" onclick="deleteCustomAlias('${escapeHtml(c.id)}')" class="custom-item__del" title="Hapus singkatan ini">
+                        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function setDirectoryCategory(cat) {
+            activeDirCategory = cat;
+            document.querySelectorAll(".filter-pill").forEach(btn => {
+                if (btn.getAttribute("data-cat") === cat) {
+                    btn.classList.add("filter-pill--active");
+                } else {
+                    btn.classList.remove("filter-pill--active");
+                }
+            });
+            renderBankDirectory();
+        }
+
+        function isBpdBank(bank) {
+            const prefix = parseInt(bank.code.slice(0, 3), 10);
+            return (prefix >= 110 && prefix <= 137) || bank.shortName.includes("BPD") || bank.name.includes("BPD");
+        }
+
+        function renderBankDirectory() {
+            const q = (document.getElementById("bankSearchInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("directoryBody");
+
+            const combined = [
+                ...customAliases.map(c => ({
+                    shortName: c.alias.toUpperCase(),
+                    code: c.code,
+                    name: c.name + " (Kustom)",
+                    shariaMode: "none",
+                    isCustom: true,
+                    aliases: [c.alias]
+                })),
+                ...BANK_DATA
+            ];
+
+            const filtered = combined.filter(b => {
+                if (activeDirCategory === "kustom" && !b.isCustom) return false;
+                if (activeDirCategory === "bpd" && (b.isCustom || !isBpdBank(b))) return false;
+                if (activeDirCategory === "syariah" && (b.isCustom || b.shariaMode === "none")) return false;
+                if (activeDirCategory === "umum" && (b.isCustom || isBpdBank(b) || b.shariaMode !== "none")) return false;
+
+                if (!q) return true;
+                return (
+                    b.shortName.toLowerCase().includes(q) ||
+                    b.name.toLowerCase().includes(q) ||
+                    b.code.includes(q) ||
+                    b.aliases.some(a => a.toLowerCase().includes(q))
+                );
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <div class="empty-state__title">Data Bank Tidak Ditemukan</div>
+                                <div class="empty-state__sub">Ubah filter kategori atau coba kata kunci pencarian lain.</div>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(b => `
+                <tr>
+                    <td style="font-weight: 800; color: var(--text-primary);">${escapeHtml(b.shortName)}</td>
+                    <td>
+                        <button type="button" onclick="copySingleCode('${escapeHtml(b.code)}')" class="code-chip u-mono" title="Klik untuk salin kode">
+                            ${escapeHtml(b.code)}
+                        </button>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">${escapeHtml(b.name)}</div>
+                        <div class="alias-tag-list">
+                            ${b.aliases.slice(0, 6).map((al, i) => `<span class="alias-tag ${i === 0 ? 'alias-tag--primary' : ''}">${escapeHtml(al)}</span>`).join("")}
+                            ${b.aliases.length > 6 ? `<span class="alias-tag alias-tag--primary">+${b.aliases.length - 6} lainnya</span>` : ""}
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function updateBankCounters() {
+            document.getElementById("totalBankBadge").textContent = BANK_DATA.length + customAliases.length;
+            document.getElementById("statCustomCount").textContent = customAliases.length;
+        }
+
+        /**
+         * =========================================================================
+         * 10. UTILITAS KEAMANAN TEKS & NOTIFIKASI TOAST
+         * =========================================================================
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = "success") {
+            const area = document.getElementById("toastArea");
+            const toast = document.createElement("div");
+            toast.className = `toast toast--${type}`;
+            toast.textContent = message;
+            area.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add("toast--visible");
+            });
+
+            setTimeout(() => {
+                toast.classList.remove("toast--visible");
+                setTimeout(() => toast.remove(), 220);
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
